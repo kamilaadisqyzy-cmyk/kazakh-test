@@ -46,9 +46,9 @@ h1{margin:0;text-align:center;font-size:clamp(32px,7vw,50px);line-height:1.05;fo
 .chip{background:#123f70;border:2px solid #2c66a3;border-radius:12px;padding:10px 12px;text-align:left;min-height:48px}
 .chip small{display:block;opacity:.75;font-size:13px}
 .chip[aria-pressed=true]{border-color:var(--gold);background:#1b5591;box-shadow:inset 0 0 0 2px var(--gold)}
-.cars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
 .car{background:#123f70;border:2px solid #2c66a3;border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;font-weight:700}
-.car svg{width:100%;height:34px;display:block}
+.car svg{width:100%;height:34px;display:block}.car img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:8px;margin-bottom:5px;background:radial-gradient(ellipse at 50% 70%,#2f6fb0,#0d2c52)}
 .car[aria-pressed=true]{border-color:var(--gold);background:#1b5591}
 details{margin-top:12px;background:#0d3058;border-radius:12px;padding:8px 12px}
 summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
@@ -561,8 +561,20 @@ fetch('car.b64.txt').then(r=>r.text()).then(b64=>{const bin=atob(b64.trim()),u8=
     g.flame.position.set(0,-.08,.55);
   });
   wheelAxis=1;
+  try{makeThumbs()}catch(e){console.error(e)}
 },e=>{console.error(e)})}).catch(e=>console.error(e));
-let wheelAxis=0;
+let wheelAxis=0;const THUMBS=[];
+function makeThumbs(){const W=720,H=405,rt=new T.WebGLRenderTarget(W,H);rt.texture.encoding=T.sRGBEncoding;
+  const sc=new T.Scene();sc.environment=S.environment;const hl=new T.HemisphereLight(0xffffff,0x445566,.6),dl=new T.DirectionalLight(0xffffff,2.2);dl.position.set(5,9,6);sc.add(hl,dl);
+  const fl=new T.Mesh(new T.CircleGeometry(4.2,48),new T.MeshBasicMaterial({map:blobT,transparent:true,opacity:.6,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.scale.set(.6,1.15,1);sc.add(fl);
+  const cm=new T.PerspectiveCamera(28,W/H,.1,100);cm.position.set(4.3,1.75,5.1);cm.lookAt(0,.55,0);
+  const px=new Uint8Array(W*H*4),cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const x2=cv2.getContext('2d'),out=document.createElement('canvas');out.width=360;out.height=203;const xo=out.getContext('2d');
+  const oc=new T.Color(),oa=R.getClearAlpha(),oe=R.toneMappingExposure;R.getClearColor(oc);R.setClearColor(0,0);R.toneMappingExposure=.9;
+  cars.forEach((g,i)=>{const c=g.clone();c.position.set(0,0,0);c.rotation.set(0,-.55,0);c.traverse(o=>{if(o===c.flame||o.name==='flame')o.visible=false});c.children.forEach(ch=>{if(ch.type==='Group'&&ch.children.length&&ch.children[0].geometry&&ch.children[0].geometry.type==='ConeGeometry')ch.visible=false});
+    sc.add(c);R.setRenderTarget(rt);R.clear();R.render(sc,cm);R.readRenderTargetPixels(rt,0,0,W,H,px);sc.remove(c);
+    const id=x2.createImageData(W,H);for(let y=0;y<H;y++)id.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);x2.putImageData(id,0,0);
+    xo.clearRect(0,0,360,203);xo.drawImage(cv2,0,0,360,203);THUMBS[i]=out.toDataURL('image/png')});
+  R.setRenderTarget(null);R.setClearColor(oc,oa);R.toneMappingExposure=oe;rt.dispose();if(state==='menu')renderMenu()}
 
 // ================= ТҰҒЫР =================
 const POD=new T.Vector3(-260,0,420);
@@ -595,7 +607,7 @@ const carSvg=d=>`<svg viewBox="0 0 100 40"><path d="M6 30 L8 20 L28 16 L40 6 L66
 function renderMenu(){
   $('locs').innerHTML=Object.entries(LOCS).map(([k,v])=>`<button class="chip" data-l="${k}" aria-pressed="${k===locId}"><b>${esc(v.n)}</b><small>${esc(v.d)}</small></button>`).join('');
   $('topics').innerHTML=TOPICS.map(t=>`<button class="chip" data-t="${t.id}" aria-pressed="${t.id===topicId}"><b>${esc(t.t)}</b><small>${esc(t.s)}</small></button>`).join('')+`<button class="chip" data-t="own" aria-pressed="${topicId==='own'}"><b>Өз сұрақтарым</b><small>Төмендегі тізімнен</small></button>`;
-  $('cars').innerHTML=CARS.map((d,i)=>`<button class="car" data-c="${i}" aria-pressed="${i===carI}">${carSvg(d)}${esc(d.n)}</button>`).join('');
+  $('cars').innerHTML=CARS.map((d,i)=>`<button class="car" data-c="${i}" aria-pressed="${i===carI}">${THUMBS[i]?`<img src="${THUMBS[i]}" alt="">`:carSvg(d)}${esc(d.n)}</button>`).join('');
   const r=store.get('rq_recs',[]);
   $('recs').innerHTML=r.length?`<div class="lbl">Соңғы нәтижелер</div><table>${r.slice(0,5).map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.t)}</td><td>${esc(x.p)}-орын · ${esc(x.s)}</td></tr>`).join('')}</table>`:'';
   if(topicId==='own')$('own').open=true;
