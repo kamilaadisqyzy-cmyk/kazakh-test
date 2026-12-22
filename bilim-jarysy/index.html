@@ -60,15 +60,11 @@ textarea{width:100%;min-height:120px;font:14px/1.45 Rubik,sans-serif;background:
 <section id="menu" class="hide">
   <div class="panel">
     <h1>БІЛІМ ЖАРЫСЫ</h1>
-    <p class="sub">Дұрыс жауап — NITRO! · 2 айналым · 5 болид</p>
+    <p class="sub">10 тест · Дұрыс жауап — серпін · 2 айналым · 5 болид</p>
     <div class="lbl">Оқушы / команда аты</div>
     <input id="nm" maxlength="24" placeholder="Атыңды жаз" autocomplete="off">
-    <div class="lbl">Тақырып (Қазақстан тарихы)</div>
-    <div class="chips" id="topics"></div>
-    <details id="own"><summary>Өз сұрақтарымды қосу (мұғалімге)</summary>
-      <p class="note">Әр жолға бір сұрақ: <b>Сұрақ | Дұрыс жауап | Қате 1 | Қате 2 | Қате 3</b>. Кемінде 3 сұрақ.</p>
-      <textarea id="ownq" placeholder="Абай қай жылы туған? | 1845 | 1865 | 1820 | 1904"></textarea>
-    </details>
+    <div class="lbl">Тесттер</div>
+    <button class="tsum" id="edBtn"><span id="tsInfo"></span><b>✎ Тесттерді енгізу / өзгерту</b></button>
     <div class="lbl">Локация</div>
     <div class="chips" id="locs"></div>
     <div class="lbl">Болидіңді таңда</div>
@@ -76,6 +72,44 @@ textarea{width:100%;min-height:120px;font:14px/1.45 Rubik,sans-serif;background:
     <button class="btn y" id="go">ЖАРЫСТЫ БАСТАУ</button>
     <div id="recs"></div>
     <p class="note" style="text-align:center;margin:10px 0 0">Болид моделі: «Ferrari 458 Italia» — vicent091036 (three.js) · Шөп текстурасы: OpenGameArt (CC-BY 3.0) · HDRI: Poly Haven/pmndrs (CC0) · Мотор дыбысы: Kenney (CC0)</p>
+  </div>
+</section>
+
+<!-- ТЕСТ РЕДАКТОРЫ -->
+<style>
+.tsum{width:100%;display:grid;gap:6px;text-align:left;background:#0d3058;border:2px dashed #4a86c2;border-radius:12px;padding:12px 14px;min-height:56px}
+.tsum b{color:var(--gold)}.tsum .ok{color:#7ff093;font-weight:700}.tsum .warn{color:#ffb4a8;font-weight:700}.tsum small{opacity:.75}
+#ed{position:fixed;inset:0;z-index:20;background:rgba(5,20,40,.7);display:grid;place-items:center;padding:10px}
+#ed .panel{width:min(820px,100%);height:calc(100dvh - 20px);display:flex;flex-direction:column;border-color:var(--gold);overflow:hidden}
+#ed header{padding:14px 18px 12px;border-bottom:1px solid #2c66a3;display:grid;gap:10px}
+#ed h2{margin:0;font-size:24px;color:var(--gold);display:flex;justify-content:space-between;align-items:center;gap:10px}
+#edProg{font-size:14px;font-weight:700;padding:4px 12px;border-radius:20px;background:#0b2a4d;color:#ffb4a8;white-space:nowrap}#edProg.full{color:#7ff093}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{display:grid;gap:4px;font-size:13px;color:#cfe6ff;font-weight:500}
+.f input,.f textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid #34679c;background:#0b2a4d;color:#fff;user-select:text}
+.f textarea{min-height:64px;resize:vertical;line-height:1.35}
+.f input:focus,.f textarea:focus{border-color:var(--gold);outline:0}
+#edList{overflow:auto;padding:12px 18px;display:grid;gap:12px;flex:1}
+.qc{background:#0d2c52;border:2px solid #234f80;border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.qc.done{border-color:#2fa84a}.qc.bad{border-color:#e3453a}
+.qh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+.qh b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#3a2600;margin-right:8px}
+.qh small{font-weight:500;font-size:12px;opacity:.8}.qc.done .qh small{color:#7ff093;opacity:1}.qc.bad .qh small{color:#ffb4a8;opacity:1}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f.c input{border-color:#2fa84a;background:#0e3a2c}.f.c{color:#7ff093}
+.qx{background:none;color:#cfe6ff;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid #34679c;min-height:32px}
+#ed footer{padding:12px 18px;border-top:1px solid #2c66a3;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#ed footer .sp{flex:1}#edMsg{font-size:13px;color:#ffb4a8;width:100%}
+@media(max-width:560px){.meta,.ans{grid-template-columns:1fr}#ed{padding:0}#ed .panel{height:100dvh;border-radius:0}}
+</style>
+<section id="ed" class="hide" role="dialog" aria-label="Тесттерді енгізу">
+  <div class="panel">
+    <header>
+      <h2>Тесттерді енгізу <span id="edProg">0/10 дайын</span></h2>
+      <div class="meta"><label class="f">Пән<input id="edSubj" maxlength="60" placeholder="Мысалы: Қазақстан тарихы"></label><label class="f">Тақырып<input id="edTopic" maxlength="80" placeholder="Мысалы: Қазақ хандығы"></label></div>
+    </header>
+    <div id="edList"></div>
+    <footer><div id="edMsg"></div><button class="btn r" id="edClear">Барлығын тазарту</button><span class="sp"></span><button class="btn g" id="edSave">✓ Сақтау және жабу</button></footer>
   </div>
 </section>
 
@@ -125,7 +159,7 @@ textarea{width:100%;min-height:120px;font:14px/1.45 Rubik,sans-serif;background:
   <div id="lap" class="gl"><div class="row"><span>Айналым <b id="plab">1/2</b></span><span>Сұрақ нүктелері</span></div><div id="track"><b id="pb"></b><div id="cps"></div></div></div>
   <div id="tr"><div id="ctl"><button id="bSnd" class="gl" aria-label="Дыбыс">🔊</button><button id="bPause" class="gl" aria-label="Кідірту">❚❚</button></div><canvas id="mm" class="gl" width="300" height="300"></canvas></div>
   <div id="dash" class="gl"><div><div id="kmh">0</div><small>км/сағ</small></div><div><div id="rpm"></div><div id="nseg"></div><div class="lb"><span>Жылдамдық</span><span>⚡ Серпін</span></div></div></div>
-  <div id="chips"><div class="gl">Ұпай <b id="hPts">0</b></div><div class="gl">Сұрақ <b id="hQ">0/7</b></div><div class="gl">Серия <b id="hSt">0</b></div></div>
+  <div id="chips"><div class="gl">Ұпай <b id="hPts">0</b></div><div class="gl">Сұрақ <b id="hQ">0/10</b></div><div class="gl">Серия <b id="hSt">0</b></div></div>
   <div id="steer"><button id="sL" class="gl" aria-label="Солға">‹</button><button id="sR" class="gl" aria-label="Оңға">›</button></div>
   <div id="toast" class="gl"></div>
 </section>
@@ -206,41 +240,6 @@ textarea{width:100%;min-height:120px;font:14px/1.45 Rubik,sans-serif;background:
 <script>
 {
 // ================= ДЕРЕКТЕР =================
-const TOPICS=[
-{id:'khan',t:'Қазақ хандығы',s:'XV–XVIII ғасырлар',q:[
-['Қазақ хандығы қай жылы құрылды?','1465 жылы',['1731 жылы','1269 жылы','1428 жылы'],'Керей мен Жәнібек Шу мен Талас аңғарында хандық құрды.'],
-['Қазақ хандығының негізін қалаған хандар кімдер?','Керей мен Жәнібек',['Абылай мен Әбілқайыр','Тәуке мен Есім','Қасым мен Хақназар'],'Олар Әбілқайыр хандығынан бөлініп, Жетісуға көшті.'],
-['Қазақ хандығы алғаш қай өңірде құрылды?','Шу мен Талас аңғарында',['Ертіс бойында','Маңғыстауда','Есіл бойында'],'Бұл — Жетісудың батыс бөлігі (Қозыбасы).'],
-['«Жеті жарғы» заңдар жинағын қай хан қабылдады?','Тәуке хан',['Қасым хан','Есім хан','Абылай хан'],'Тәуке хан билер кеңесімен бірге «Жеті жарғыны» жасады.'],
-['«Қасқа жол» заңдары қай ханның есімімен байланысты?','Қасым хан',['Хақназар хан','Тәуке хан','Жәнібек хан'],'Халықта «Қасым ханның қасқа жолы» деп аталады.'],
-['«Ескі жол» заңдары қай ханның тұсында қалыптасты?','Есім хан',['Керей хан','Тәуке хан','Абылай хан'],'«Есім ханның ескі жолы» — қазақтың әдет-ғұрып құқығы.'],
-['Тәуке хан тұсындағы атақты үш би кімдер?','Төле, Қазыбек, Әйтеке',['Абай, Ыбырай, Шоқан','Бөгенбай, Қабанбай, Наурызбай','Майқы, Аяз, Жиренше'],'Үш жүздің билері хан кеңесінде отырды.'],
-['«Ақтабан шұбырынды» қасіреті қай жылы басталды?','1723 жылы',['1465 жылы','1916 жылы','1847 жылы'],'Жоңғар шапқыншылығы халықты ауыр күйге түсірді.'],
-['Жоңғарларға қарсы Аңырақай шайқасы шамамен қай жылы болды?','1730 жылы',['1812 жылы','1600 жылы','1837 жылы'],'Шайқас шамамен 1729–1730 жылдары Балқаш маңында болды.'],
-['Қасым хан тұсында хандықтың астанасы қай қала болды?','Сарайшық',['Отырар','Тараз','Алматы'],'Сарайшық Жайық өзенінің бойында орналасқан.']]},
-{id:'old',t:'Ежелгі және ортағасыр',s:'Сақтардан Ясауиге дейін',q:[
-['«Алтын адам» 1969 жылы қай қорғаннан табылды?','Есік қорғанынан',['Берел қорғанынан','Бесшатыр қорғанынан','Шілікті қорғанынан'],'Есік қорғаны Алматы облысында орналасқан.'],
-['Парсы патшасы Кирді жеңген сақ патшайымы кім?','Томирис',['Зарина','Домалақ ана','Айша бибі'],'Томирис — массагеттердің патшайымы.'],
-['Ұлы Жібек жолы қай елден басталды?','Қытайдан',['Үндістаннан','Египеттен','Персиядан'],'Жол Қытайдан Жерорта теңізіне дейін созылды.'],
-['Әбу Насыр әл-Фараби қай қалада туған?','Отырар (Фараб)',['Тараз','Сайрам','Сығанақ'],'Фараби «Екінші ұстаз» атанған.'],
-['Түрік қағанаты қай жылы құрылды?','552 жылы',['1206 жылы','1465 жылы','840 жылы'],'Қағанатты Ашина әулеті құрды.'],
-['Түрік қағанатының негізін қалаған кім?','Бумын қаған',['Күлтегін','Тоныкөк','Атилла'],'Бумын жуан-жуандарды жеңіп, қаған атанды.'],
-['Қожа Ахмет Ясауи кесенесін салдырған кім?','Әмір Темір',['Шыңғыс хан','Абылай хан','Бабыр'],'Кесене XIV ғасырдың соңында салына бастады.'],
-['Қожа Ахмет Ясауи кесенесі қай қалада?','Түркістан',['Тараз','Отырар','Шымкент'],'Кесене ЮНЕСКО тізіміне енген.'],
-['«Диуани лұғат-ит-түрік» еңбегінің авторы кім?','Махмұд Қашқари',['Жүсіп Баласағұни','Әл-Фараби','Ахмет Йүгінеки'],'Бұл — түркі тілдерінің алғашқы сөздігі.'],
-['«Құтадғу біліктің» авторы кім?','Жүсіп Баласағұни',['Махмұд Қашқари','Қожа Ахмет Ясауи','Әл-Фараби'],'Шығарма XI ғасырда жазылған.']]},
-{id:'ind',t:'Тәуелсіз Қазақстан',s:'1986 жылдан бүгінге дейін',q:[
-['Қазақстан тәуелсіздігі қашан жарияланды?','1991 ж. 16 желтоқсан',['1986 ж. 17 желтоқсан','1995 ж. 30 тамыз','1993 ж. 15 қараша'],'Тәуелсіздік туралы Конституциялық заң қабылданды.'],
-['Желтоқсан көтерілісі қай жылы болды?','1986 жылы',['1991 жылы','1979 жылы','1968 жылы'],'Жастар Алматы алаңына шықты.'],
-['Қолданыстағы Конституция қашан қабылданды?','1995 ж. 30 тамыз',['1991 ж. 16 желтоқсан','1993 ж. 28 қаңтар','1997 ж. 10 желтоқсан'],'Конституция бүкілхалықтық референдумда қабылданды.'],
-['Ұлттық валюта — теңге қашан айналымға енді?','1993 ж. 15 қараша',['1991 ж. 1 қаңтар','1995 ж. 30 тамыз','1998 ж. 10 маусым'],'15 қараша — Ұлттық валюта күні.'],
-['Мемлекеттік Тудың авторы кім?','Шәкен Ниязбеков',['Жандарбек Мәлібеков','Шәмші Қалдаяқов','Әбілхан Қастеев'],'Ту — көк аспан, күн және қалықтаған қыран.'],
-['«Менің Қазақстаным» әнінің сазын кім жазған?','Шәмші Қалдаяқов',['Нұрғиса Тілендиев','Құрманғазы','Ахмет Жұбанов'],'Ән 2006 жылдан бері Әнұран.'],
-['Елорда Алматыдан Ақмолаға қай жылы көшірілді?','1997 жылы',['1991 жылы','2001 жылы','1995 жылы'],'Көшу 1997 жылы желтоқсанда жүзеге асты.'],
-['Тұңғыш қазақ ғарышкері кім?','Тоқтар Әубәкіров',['Талғат Мұсабаев','Айдын Айымбетов','Юрий Гагарин'],'Ол 1991 жылы ғарышқа ұшты.'],
-['«Байқоңыр» ғарыш айлағы қай облыста?','Қызылорда облысында',['Қарағанды облысында','Ақтөбе облысында','Жамбыл облысында'],'Айлақ Сырдария бойында орналасқан.'],
-['Мемлекеттік Елтаңбаның авторлары кімдер?','Ж. Мәлібеков пен Ш. Уәлиханов',['Ш. Ниязбеков пен Ә. Қастеев','Ш. Қалдаяқов пен Ж. Нәжімеденов','Т. Әубәкіров пен Т. Мұсабаев'],'Елтаңбада шаңырақ пен қанатты тұлпарлар бар.']]}
-];
 const CARS=[
 {n:'Сұңқар #7',num:7,body:'#e3262d',acc:'#1f4fd1'},
 {n:'Барыс #21',num:21,body:'#ffc21a',acc:'#e3262d'},
@@ -609,22 +608,49 @@ function engineRev(v){if(!eng||!AC)return;if(eng.src)eng.src.playbackRate.setTar
   
 
 // ================= МӘЗІР =================
-let topicId=store.get('rq_topic','khan'),carI=store.get('rq_car',0);
-$('nm').value=store.get('rq_name','');$('ownq').value=store.get('rq_own','');
+let carI=store.get('rq_car',0);
+$('nm').value=store.get('rq_name','');
 const carSvg=d=>`<svg viewBox="0 0 100 40"><path d="M6 30 L8 20 L28 16 L40 6 L66 6 L78 16 L94 20 L96 30 Z" fill="${d.body}" stroke="#0a1a30" stroke-width="2"/><path d="M42 9 L64 9 L72 16 L36 16 Z" fill="${d.acc}"/><circle cx="26" cy="31" r="7" fill="#111"/><circle cx="76" cy="31" r="7" fill="#111"/><circle cx="52" cy="23" r="6" fill="#fff"/></svg>`;
 function renderMenu(){
   $('locs').innerHTML=Object.entries(LOCS).map(([k,v])=>`<button class="chip" data-l="${k}" aria-pressed="${k===locId}"><b>${esc(v.n)}</b><small>${esc(v.d)}</small></button>`).join('');
-  $('topics').innerHTML=TOPICS.map(t=>`<button class="chip" data-t="${t.id}" aria-pressed="${t.id===topicId}"><b>${esc(t.t)}</b><small>${esc(t.s)}</small></button>`).join('')+`<button class="chip" data-t="own" aria-pressed="${topicId==='own'}"><b>Өз сұрақтарым</b><small>Төмендегі тізімнен</small></button>`;
+  renderSum();
   $('cars').innerHTML=CARS.map((d,i)=>`<button class="car" data-c="${i}" aria-pressed="${i===carI}">${THUMBS[i]?`<img src="${THUMBS[i]}" alt="">`:carSvg(d)}${esc(d.n)}</button>`).join('');
   const r=store.get('rq_recs',[]);
   $('recs').innerHTML=r.length?`<div class="lbl">Соңғы нәтижелер</div><table>${r.slice(0,5).map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.t)}</td><td>${esc(x.p)}-орын · ${esc(x.s)}</td></tr>`).join('')}</table>`:'';
-  if(topicId==='own')$('own').open=true;
 }
 $('locs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;setLoc(b.dataset.l);renderMenu()});
-$('topics').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;topicId=b.dataset.t;store.set('rq_topic',topicId);renderMenu()});
 $('cars').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;carI=+b.dataset.c;store.set('rq_car',carI);beep(500+carI*90,.08);renderMenu();gridCars()});
-$('ownq').addEventListener('input',()=>store.set('rq_own',$('ownq').value));
-const parseOwn=()=>$('ownq').value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a.length>=3&&a[0]&&a[1]).map(a=>[a[0],a[1],a.slice(2,5).filter(Boolean),'']);
+// ===== 10 ТЕСТ =====
+const NQ=10;
+const blankQ=()=>({q:'',ok:'',w:['','',''],h:''});
+let TESTS=store.get('rq_tests',null);
+if(!TESTS||!Array.isArray(TESTS.q)){TESTS={subj:'',topic:'',q:[]}}
+while(TESTS.q.length<NQ)TESTS.q.push(blankQ());TESTS.q=TESTS.q.slice(0,NQ);
+const tr=v=>String(v||'').trim();
+function qState(x){const f=[tr(x.q),tr(x.ok),...x.w.map(tr)];if(f.every(v=>!v))return'empty';if(f.some(v=>!v))return'part';
+  const all=[tr(x.ok),...x.w.map(tr)].map(v=>v.toLowerCase());if(new Set(all).size<4)return'dup';return'done'}
+const readyCount=()=>TESTS.q.filter(x=>qState(x)==='done').length;
+function renderSum(){const n=readyCount();
+  $('tsInfo').innerHTML=(TESTS.subj||TESTS.topic?`<small>${esc(TESTS.subj||'Пән жазылмаған')} · ${esc(TESTS.topic||'Тақырып жазылмаған')}</small>`:'')+(n===NQ?`<span class="ok">✓ 10 тест дайын</span>`:`<span class="warn">${n}/10 тест дайын — енгізуді аяқтаңыз</span>`)}
+function edCard(x,i){const st=qState(x),lab={empty:'Бос',part:'Толық емес',dup:'Жауаптар қайталанып тұр',done:'Дайын ✓'}[st];
+  return `<div class="qc ${st==='done'?'done':st==='empty'?'':'bad'}" data-i="${i}"><div class="qh"><span><b>${i+1}</b>Тест</span><small>${lab}</small></div>
+  <label class="f">Сұрақ<textarea data-k="q" placeholder="Сұрақты жазыңыз">${esc(x.q)}</textarea></label>
+  <div class="ans"><label class="f c">✓ Дұрыс жауап<input data-k="ok" value="${esc(x.ok)}"></label>
+  ${x.w.map((w,k)=>`<label class="f">Қате жауап ${k+1}<input data-k="w${k}" value="${esc(w)}"></label>`).join('')}</div>
+  <label class="f">Түсіндірме (міндетті емес — қате жауаптан кейін көрсетіледі)<input data-k="h" value="${esc(x.h)}"></label>
+  <div><button class="qx" data-clr="${i}">Осы тестті тазарту</button></div></div>`}
+function renderEd(){$('edSubj').value=TESTS.subj;$('edTopic').value=TESTS.topic;$('edList').innerHTML=TESTS.q.map(edCard).join('');updProg()}
+function updProg(){const n=readyCount(),p=$('edProg');p.textContent=n+'/10 дайын';p.classList.toggle('full',n===NQ)}
+function saveT(){store.set('rq_tests',TESTS)}
+$('edList').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;const card=el.closest('.qc'),i=+card.dataset.i,x=TESTS.q[i];
+  if(k[0]==='w'&&k.length===2)x.w[+k[1]]=el.value;else x[k]=el.value;saveT();
+  const st=qState(x);card.className='qc '+(st==='done'?'done':st==='empty'?'':'bad');card.querySelector('.qh small').textContent={empty:'Бос',part:'Толық емес',dup:'Жауаптар қайталанып тұр',done:'Дайын ✓'}[st];updProg()});
+$('edList').addEventListener('click',e=>{const b=e.target.closest('[data-clr]');if(!b)return;const i=+b.dataset.clr;
+  if(b.dataset.sure){TESTS.q[i]=blankQ();saveT();renderEd()}else{b.dataset.sure=1;b.textContent='Иә, тазарту'}});
+$('edSubj').addEventListener('input',e=>{TESTS.subj=e.target.value;saveT()});$('edTopic').addEventListener('input',e=>{TESTS.topic=e.target.value;saveT()});
+$('edBtn').onclick=()=>{renderEd();$('edMsg').textContent='';$('ed').classList.remove('hide');setTimeout(()=>{const f=[...$('edList').querySelectorAll('.qc')].find(c=>!c.classList.contains('done'));if(f)f.scrollIntoView({block:'start'})},50)};
+$('edSave').onclick=()=>{saveT();$('ed').classList.add('hide');renderSum()};
+$('edClear').onclick=()=>{const b=$('edClear');if(b.dataset.sure){TESTS={subj:'',topic:'',q:Array.from({length:NQ},blankQ)};saveT();renderEd();b.dataset.sure='';b.textContent='Барлығын тазарту'}else{b.dataset.sure=1;b.textContent='Иә, бәрін өшіру'}};
 
 // ================= ЖАРЫС =================
 const LAPS=2,TOTAL=L*LAPS,LANES=[-5.4,-1.8,1.8,5.4];
@@ -639,12 +665,11 @@ function gridCars(){const order=[0,1,2,3,4].filter(i=>i!==carI);order.splice(3,0
 gridCars();
 function start(){
   ac();const name=$('nm').value.trim()||'Ойыншы';store.set('rq_name',name);
-  let pool,tname;
-  if(topicId==='own'){pool=parseOwn();tname='Өз сұрақтарым';if(pool.length<3){$('own').open=true;$('ownq').focus();$('ownq').placeholder='Кемінде 3 сұрақ жазыңыз…';return}}
-  else{const t=TOPICS.find(t=>t.id===topicId);pool=t.q;tname=t.t}
-  const qs=shuf(pool).slice(0,7).map(q=>({q:q[0],ok:q[1],opts:shuf([q[1],...q[2]]),hint:q[3]}));
+  if(readyCount()<NQ){const n=readyCount();$('go').textContent=`Алдымен 10 тестті толтырыңыз (${n}/10)`;setTimeout(()=>$('go').textContent='ЖАРЫСТЫ БАСТАУ',2200);$('edBtn').click();return}
+  const tname=tr(TESTS.topic)||'—';
+  const qs=TESTS.q.map(x=>({q:tr(x.q),ok:tr(x.ok),opts:shuf([tr(x.ok),...x.w.map(tr)]),hint:tr(x.h)}));
   gridCars();
-  G={name,tname,qs,qi:0,pts:0,st:0,best:0,right:0,wrong:0,skip:0,boosts:0,time:0,boostT:0,slowT:0,ask:null,fin:false,place:4,log:[],endT:0,
+  G={name,tname,subj:tr(TESTS.subj)||'—',qs,qi:0,pts:0,st:0,best:0,right:0,wrong:0,skip:0,boosts:0,time:0,boostT:0,slowT:0,ask:null,fin:false,place:4,log:[],endT:0,
     c:cars.map((m,i)=>({i,m,me:i===carI,s:m.userData.s,lat:m.userData.lat,tl:m.userData.lat,v:0,base:i===carI?40:38.6+Math.random()*2.6,surge:0,next:5+Math.random()*8,ft:0,man:0}))};
   G.me=G.c[carI];
   ['menu','res','errs'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.remove('hide');
@@ -737,7 +762,7 @@ function podium(){state='podium';engine(false);$('hud').classList.add('hide');
 function results(){if(!G)return;
   const n=G.qs.length,acc=Math.round(G.right/n*100),m=MEDALS[Math.min(3,G.place-1)];
   $('md').textContent=G.place<=3?G.place:'★';$('md').style.background=m[1];$('mt').textContent=m[0];
-  const cells=[['Оқушы / команда',G.name],['Пән','Қазақстан тарихы'],['Тақырып',G.tname],['Болид',CARS[carI].n],['Жарыстағы орны',G.place+' / 5'],
+  const cells=[['Оқушы / команда',G.name],['Пән',G.subj],['Тақырып',G.tname],['Болид',CARS[carI].n],['Жарыстағы орны',G.place+' / 5'],
     ['Дұрыс жауап',G.right],['Қате жауап',G.wrong],['Өткізілген',G.skip],['Оқу балы',G.right+' / '+n],['Орындалуы',acc+'%'],
     ['Уақыт',fmt(G.time)],['Nitro бонустары',G.boosts],['Ең ұзақ серия',G.best]];
   $('rg').innerHTML=cells.map(c=>`<div class="cell"><small>${esc(c[0])}</small><b>${esc(c[1])}</b></div>`).join('');
